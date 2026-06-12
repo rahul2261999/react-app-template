@@ -12,7 +12,7 @@ npm run lint              # ESLint
 npm run test              # Vitest (watch mode)
 npm run test:coverage     # Vitest with coverage report
 npx vitest run src/features/users/components/UserCard/UserCard.test.tsx  # single test file
-npx shadcn@latest add <name>   # add a shadcn component to src/components/ui/
+npx shadcn@latest add <name>   # add a shadcn component to src/shared/ui/
 ```
 
 ## Architecture
@@ -38,7 +38,7 @@ Each feature is self-contained: `api/`, `components/`, `hooks/`, `pages/`, `rout
 - Route declarations in `features/<name>/routes/` are registered in `app/router/protected-routes.tsx` or `public-routes.tsx`.
 
 ### `src/shared/`
-Framework-agnostic reusables. `shared/ui/` re-exports shadcn components from `src/components/ui/` — always import UI from `@/shared/ui/`, not `@/components/ui/` directly.
+Framework-agnostic reusables. `shared/ui/` is the single home for all UI primitives — shadcn components land directly here (e.g. `button.tsx`, `input.tsx`). Always import from `@/shared/ui/<name>`, never from a nested `components/ui/` path.
 
 ### `src/infrastructure/`
 External service adapters:
@@ -51,7 +51,7 @@ External service adapters:
 - **`erasableSyntaxOnly: true`** — TypeScript class fields cannot use `private`/`protected`/`public` access modifiers. Use plain field declarations instead.
 - **No `baseUrl`** — path aliases use only `"paths": { "@/*": ["./src/*"] }` (TypeScript 6 dropped `baseUrl` requirement).
 - **Test files excluded from `tsc -b`** — `tsconfig.app.json` excludes `*.test.tsx` and `src/tests/`. Tests run via `vitest` which has its own config in `vite.config.ts` under `test:`.
-- **shadcn components land in `src/components/ui/`** — after running `npx shadcn@latest add`, re-export the component from the corresponding `src/shared/ui/<Name>/index.tsx`.
+- **shadcn components land directly in `src/shared/ui/`** — `components.json` is configured to output there. No intermediate `src/components/` layer exists.
 - **Named exports only** — no `export default`. Feature `index.ts` barrels export the public API.
 - **Imports across layer boundaries must use `@/` alias** — never relative `../../` imports that cross feature or layer boundaries.
 
